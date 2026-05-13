@@ -1,0 +1,37 @@
+---
+- name: Update apt cache
+  apt:
+    update_cache: yes
+
+- name: Install Docker and AWS CLI
+  apt:
+    name:
+      - docker.io
+      - awscli
+    state: present
+
+- name: Start and enable Docker
+  service:
+    name: docker
+    state: started
+    enabled: yes
+
+- name: Create Minecraft data directory
+  file:
+    path: /data
+    state: directory
+    mode: '0755'
+
+- name: Remove existing Minecraft container
+  shell: docker rm -f minecraft || true
+
+- name: Run Minecraft container
+  shell: |
+    docker run -d \
+      --name minecraft \
+      -p 25565:25565 \
+      -e EULA=TRUE \
+      -e MOTD="Phoenix Agunat Minecraft Server" \
+      -v /data:/data \
+      --restart unless-stopped \
+      itzg/minecraft-server

@@ -1,0 +1,6 @@
+---
+- name: Configure Minecraft server
+  hosts: minecraft
+  become: yes
+  roles:
+    - minecraft
